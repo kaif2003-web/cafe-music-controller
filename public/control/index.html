@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Play a Song — Cafe Music Controller</title>
+<meta name="description" content="Paste a YouTube link to play it on the cafe TV" />
+<meta name="theme-color" content="#17110d" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          espresso: {
+            950: '#120d09',
+            900: '#17110d',
+            800: '#241a13',
+            700: '#33251a',
+          },
+          amber: {
+            300: '#f3ca82',
+            400: '#e8a33d',
+            600: '#a5702a',
+          },
+          ember: '#ff6b4a',
+          cream: '#f3e9da',
+        },
+        fontFamily: {
+          display: ['"Fraunces"', 'serif'],
+          body: ['"Inter"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/control/control.css" />
+</head>
+<body class="bg-espresso-950 text-cream font-body min-h-screen">
+
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="relative min-h-screen flex flex-col px-6 pt-safe pb-safe">
+
+    <!-- Header -->
+    <header class="pt-10 pb-6 text-center">
+      <div class="inline-flex items-center gap-2 mb-4">
+        <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_2px_rgba(232,163,61,0.6)]"></span>
+        <span id="connection-pill" class="font-mono text-[11px] uppercase tracking-widest text-cream/40">Connecting…</span>
+      </div>
+      <h1 class="font-display text-3xl text-cream leading-tight">What's the vibe<br class="sm:hidden"> right now?</h1>
+      <p class="mt-2 text-sm text-cream/50 max-w-xs mx-auto">
+        Paste a YouTube link below and it plays on the cafe TV instantly.
+      </p>
+    </header>
+
+    <!-- Main form card -->
+    <main class="flex-1 flex flex-col justify-center max-w-md w-full mx-auto">
+      <form id="song-form" class="rounded-2xl border border-cream/10 bg-espresso-800/70 backdrop-blur-md p-5 shadow-2xl shadow-black/40" novalidate>
+
+        <label for="url-input" class="block font-mono text-[11px] uppercase tracking-widest text-amber-300/80 mb-2">
+          YouTube link
+        </label>
+
+        <div class="relative">
+          <input
+            id="url-input"
+            name="url"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="https://youtube.com/watch?v=…"
+            class="w-full bg-espresso-900 border border-cream/15 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 outline-none rounded-xl px-4 py-3.5 pr-11 text-cream placeholder:text-cream/25 font-mono text-sm transition"
+          />
+          <button type="button" id="paste-btn" aria-label="Paste from clipboard"
+            class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-cream/40 hover:text-amber-300 hover:bg-cream/5 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Inline validation message -->
+        <p id="field-message" class="mt-2 text-xs min-h-[1rem] hidden"></p>
+
+        <button
+          id="submit-btn"
+          type="submit"
+          class="mt-4 w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-50 disabled:cursor-not-allowed text-espresso-950 font-semibold rounded-xl py-3.5 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+        >
+          <svg id="submit-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="submit-spinner" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="submit-label">Play it on the TV</span>
+        </button>
+      </form>
+
+      <!-- Toast / status banner -->
+      <div id="toast" class="mt-4 rounded-xl px-4 py-3 text-sm font-medium flex items-start gap-2 opacity-0 -translate-y-1 pointer-events-none transition-all duration-300" role="status" aria-live="polite">
+        <span id="toast-icon" class="mt-0.5"></span>
+        <span id="toast-message"></span>
+      </div>
+
+      <p class="text-center text-xs text-cream/30 mt-6">
+        Please keep it cafe-appropriate — everyone here can hear it 🎶
+      </p>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/control/control.js"></script>
+</body>
+</html>
